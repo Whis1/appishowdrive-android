@@ -99,6 +99,8 @@ let command=false;setInterval(()=>fetch('/control').then(r=>r.json()).then(c=>{i
       isNotEmpty,
       reason: 'The fixture must really be playing, not merely loaded.',
     );
+    // Let the independent PCM recording establish its video-only baseline.
+    await Future<void>.delayed(const Duration(seconds: 1));
     final speechStart = DateTime.now().millisecondsSinceEpoch;
     for (var n = 0; n < 6; n++) {
       // Repeating source synchronization must not reload the alert page.

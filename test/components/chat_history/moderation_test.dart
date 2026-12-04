@@ -196,7 +196,7 @@ void main() {
     await pump(tester, Channel(Providers.kick, '99', 'me'));
     expect(find.byType(InkWell), findsNothing);
   });
-  for (final code in ['!Sfida', '!Segnalazione']) {
+  for (final code in ['!Sfida', '!Segnalazione', '!Arresta']) {
     testWidgets('menu messaggio invia $code al login selezionato', (
       tester,
     ) async {
@@ -463,19 +463,7 @@ void main() {
     testWidgets('a twitch ban calls as the twitch account', (tester) async {
       await pumpMessage(tester, userModel, twitchMessage(), twitchChannel);
       await openModeration(tester);
-      await tester.scrollUntilVisible(
-        find.textContaining('Ban'),
-        120,
-        scrollable:
-            find
-                .descendant(
-                  of: find.byType(Dialog),
-                  matching: find.byType(Scrollable),
-                )
-                .first,
-      );
-      await tester.tap(find.textContaining('Ban'));
-      await tester.pumpAndSettle();
+      await tapModerationItem(tester, find.text('Ban viewer'));
 
       expect(kickApi.calls, isEmpty);
       expect(twitchApi.calls.single.name, 'ban');

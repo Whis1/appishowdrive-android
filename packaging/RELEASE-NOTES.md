@@ -1,4 +1,8 @@
-# APPISHOWDRIVE Android 1.1.3
+# APPISHOWDRIVE Android 1.1.4
+
+- Lo streamer può usare `!Arresta` dal menu di un messaggio Twitch. L’app invia il comando con il login dell’autore già selezionato.
+
+## 1.1.3
 
 - Comandi Aura aggiornati: sfida e accettazione web, spiegazione dell'Arena Manuale, Ranking, scommesse, scassinamento e segnalazione. Aggiunti anche la bozza di Proposta e gli elenchi dei comandi.
 - `!WipeRanking` è disponibile solo al proprietario del canale, nella sezione Solo Streamer, con conferma prima dell'invio. Il server mantiene il proprio controllo sul mittente.

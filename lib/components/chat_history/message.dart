@@ -368,6 +368,7 @@ class _ModerationActions extends StatelessWidget {
                         '!Sfida',
                         '!Segnalazione',
                         '!Processo',
+                        '!Arresta',
                         '!Sanziona',
                         '!HP',
                         '!LevaHP',

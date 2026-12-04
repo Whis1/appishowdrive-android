@@ -19,11 +19,12 @@ Future<bool> sendAura(
 }) async {
   final model = context.read<AuraArenaModel>();
   if (model.sending || channel.provider != Providers.twitch) return false;
-  final user = context.read<UserModel>(),
-      account = user.accountOn(Providers.twitch);
-  if (account == null || (command.streamer && !user.isOwnChannel(channel))) {
-    return false;
-  }
+  final user = context.read<UserModel>();
+  final account =
+      command.streamer
+          ? user.accountFor(channel)
+          : user.accountOn(Providers.twitch);
+  if (account == null) return false;
   final messenger = ScaffoldMessenger.of(context);
   final text = auraEncode(command, target: target, amount: amount);
   model.setSending(true);

@@ -25,6 +25,7 @@ const auraStreamerCommands = [
   AuraCommand('!Creatorneo', 'Crea torneo'),
   AuraCommand('!Sfidatutti', 'Avvia Evento BOSS'),
   AuraCommand('!Processo', 'Processo', argument: AuraArgument.user),
+  AuraCommand('!Arresta', 'Arresta un utente', argument: AuraArgument.user),
   AuraCommand('!Sanziona', 'Invia Agente Suinos', argument: AuraArgument.user),
   AuraCommand('!HP', 'Aggiungi HP', argument: AuraArgument.userNumber),
   AuraCommand('!LevaHP', 'Leva HP', argument: AuraArgument.userNumber),
