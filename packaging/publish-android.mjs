@@ -20,8 +20,24 @@ const inheritedHistory=spawnSync('git',['merge-base','--is-ancestor','v2.11.2','
 command(['add','-A']);const staged=command(['diff','--cached','--name-only']).split(/\r?\n/).filter(Boolean);assert.ok(!staged.some(x=>/signing\.private|\.p12$|\.jks$|key\.properties$|local\.properties$|qa-artifacts\//i.test(x)));
 command(['config','user.name','ISHOWDRIVE Community']);command(['config','user.email','Whis1@users.noreply.github.com']);if(staged.length)command(['commit','-m','APPISHOWDRIVE Android '+version+': Aura commands and chat actions']);
 const remotes=command(['remote']).split(/\r?\n/);if(!remotes.includes('origin'))command(['remote','add','origin','https://github.com/'+repo+'.git']);assert.equal(command(['remote','get-url','origin']),'https://github.com/'+repo+'.git');command(['push','-u','origin','HEAD:main']);
-const tag='android-v'+version,name='APPISHOWDRIVE-Android.apk',releaseMeta={schema:1,package:'com.ishowdrive.chat',version,build,bytes:bytes.length,sha256,url:'https://github.com/'+repo+'/releases/download/'+tag+'/'+name,signingCertificateSha256:certificate,releasedAt:new Date().toISOString()},notes=fs.readFileSync(path.join(root,'packaging/RELEASE-NOTES.md'),'utf8');
+const tag='android-v'+version,name='APPISHOWDRIVE-Android.apk',notes=fs.readFileSync(path.join(root,'packaging/RELEASE-NOTES.md'),'utf8');
 const companionName='APPISHOWDRIVE-Voce-OBS.zip',companion=fs.readFileSync(path.join(root,'build/obs',companionName)),companionSha=createHash('sha256').update(companion).digest('hex');
-const lookup=await fetch(base+'/releases/tags/'+tag,{headers});let draft;if(lookup.status===404)draft=await api(base+'/releases',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tag_name:tag,target_commitish:command(['rev-parse','HEAD']),name:'APPISHOWDRIVE Android '+version,body:notes,draft:true,prerelease:false})});else{assert.equal(lookup.status,200);draft=await lookup.json();assert.equal(draft.draft,true,'This version is already public; never replace released APKs');}
+const lookup=await fetch(base+'/releases/tags/'+tag,{headers});
+let draft;
+if(lookup.status===404){
+ // The tag does not exist until the draft is published. Resume its uploads.
+ draft=(await api(base+'/releases?per_page=100')).find(release=>release.tag_name===tag);
+}else{
+ assert.equal(lookup.status,200);
+ draft=await lookup.json();
+}
+const releaseDetails={tag_name:tag,target_commitish:command(['rev-parse','HEAD']),name:'APPISHOWDRIVE Android '+version,body:notes,draft:true,prerelease:false};
+if(draft){
+ assert.equal(draft.draft,true,'This version is already public; never replace released APKs');
+ draft=await api(base+'/releases/'+draft.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(releaseDetails)});
+}else{
+ draft=await api(base+'/releases',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(releaseDetails)});
+}
+const releaseMeta={schema:1,package:'com.ishowdrive.chat',version,build,bytes:bytes.length,sha256,url:'https://github.com/'+repo+'/releases/download/'+tag+'/'+name,signingCertificateSha256:certificate,releasedAt:draft.created_at};
 for(const[file,type,data]of[[name,'application/vnd.android.package-archive',bytes],[companionName,'application/zip',companion],['android-update.json','application/json',Buffer.from(JSON.stringify(releaseMeta,null,2)+'\n')],['SHA256.txt','text/plain',Buffer.from(sha256+'  '+name+'\n'+companionSha+'  '+companionName+'\n')]]){const digest=createHash('sha256').update(data).digest('hex'),existing=draft.assets?.find(x=>x.name===file);if(existing){assert.equal(existing.digest,'sha256:'+digest);continue;}const uploaded=await api(draft.upload_url.replace(/\{.*$/,'')+'?name='+encodeURIComponent(file),{method:'POST',headers:{'Content-Type':type},body:data});assert.equal(uploaded.size,data.length);assert.equal(uploaded.digest,'sha256:'+digest);console.log('Uploaded and verified: '+file);}
 const released=await api(base+'/releases/'+draft.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({draft:false,make_latest:'true'})});assert.equal(released.draft,false);fs.writeFileSync(path.join(root,'qa-artifacts/published-release.json'),JSON.stringify({repo,release:released.html_url,...releaseMeta},null,2));console.log(JSON.stringify({published:true,version,build,release:released.html_url,bytes:bytes.length,sha256,certificate}));
