@@ -267,7 +267,14 @@ class AuraCommandPanel extends StatelessWidget {
                         context,
                         model.state(channel).audiences
                             ? auraAudienceCommands
-                            : auraStreamerCommands,
+                            : [
+                              for (final command in auraStreamerCommands)
+                                if (command.command == '!Corse' &&
+                                    model.state(channel).truckRaceOpen)
+                                  ...auraTruckRaceCommands
+                                else
+                                  command,
+                            ],
                         model.sending,
                       )
                       : const Center(

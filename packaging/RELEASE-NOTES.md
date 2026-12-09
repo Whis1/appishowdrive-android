@@ -1,4 +1,8 @@
-# APPISHOWDRIVE Android 1.1.4
+# APPISHOWDRIVE Android 1.1.5
+
+- Nel pannello **Solo Streamer**, `!Corse` apre le iscrizioni al Gran Premio delle Motrici. Durante le iscrizioni compaiono `!Chiudicorse` e `!Iniziacorsa`.
+
+## 1.1.4
 
 - Lo streamer può usare `!Arresta` dal menu di un messaggio Twitch. L’app invia il comando con il login dell’autore già selezionato.
 

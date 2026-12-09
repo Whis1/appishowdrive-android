@@ -23,6 +23,7 @@ class AuraCommand {
 const auraStreamerCommands = [
   AuraCommand('!Apriudienze', 'Apri udienze'),
   AuraCommand('!Creatorneo', 'Crea torneo'),
+  AuraCommand('!Corse', 'Apri iscrizioni alle corse'),
   AuraCommand('!Sfidatutti', 'Avvia Evento BOSS'),
   AuraCommand('!Processo', 'Processo', argument: AuraArgument.user),
   AuraCommand('!Arresta', 'Arresta un utente', argument: AuraArgument.user),
@@ -49,6 +50,10 @@ const auraTournamentCommands = [
   AuraCommand('!ForzaTorneo', 'ForzaTorneo'),
   AuraCommand('!Iniziatorneo', 'Iniziatorneo'),
   AuraCommand('!Terminatorneo', 'Terminatorneo'),
+];
+const auraTruckRaceCommands = [
+  AuraCommand('!Chiudicorse', 'Chiudi iscrizioni alle corse'),
+  AuraCommand('!Iniziacorsa', 'Inizia la corsa'),
 ];
 const auraAudienceCommands = [
   AuraCommand('!Chiudiudienze', 'Chiudi udienze'),
@@ -159,6 +164,7 @@ class AuraInvite {
 
 class AuraChannelState {
   bool audiences = false;
+  bool truckRaceOpen = false;
   int tournament =
       0; // 0 hidden, 1 force choice, 2 participation, 3 start/end controls.
   final List<AuraInvite> invites = [];
@@ -227,6 +233,10 @@ class AuraArenaModel extends ChangeNotifier {
         if (s.tournament == 2) s.tournament = 3;
       case '!iniziatorneo' || '!terminatorneo':
         s.tournament = 0;
+      case '!corse':
+        s.truckRaceOpen = true;
+      case '!stopapp':
+        s.truckRaceOpen = false;
       case '!accetta':
         s.invites.clear();
     }
@@ -265,6 +275,18 @@ class AuraArenaModel extends ChangeNotifier {
     }
     if (text.contains('vince il torneo:') || text == 'Torneo terminato.') {
       s.tournament = 0;
+    }
+    if (text.startsWith(
+      'Le iscrizioni al Gran Premio delle Motrici sono ufficialmente aperte!',
+    )) {
+      s.truckRaceOpen = true;
+    } else if (text.startsWith(
+          '🏁 Il Gran Premio delle Motrici sta per iniziare!',
+        ) ||
+        text.startsWith('🏁 Il Gran Premio delle Motrici si è concluso!') ||
+        text == 'Il Gran Premio delle Motrici è stato annullato.' ||
+        text.contains('Il gioco è stato disattivato')) {
+      s.truckRaceOpen = false;
     }
     final invite = RegExp(
       r'^@([^ ,]+), ([a-zA-Z0-9_]{1,25}) ti sfida! Scrivi !accetta entro 1 minuto\.$',

@@ -10,6 +10,7 @@ import 'package:rtchat/models/layout.dart';
 import 'package:rtchat/models/user.dart';
 import 'package:rtchat/themes.dart';
 import '../fakes/fake_api.dart';
+import '../fakes/fake_chat.dart';
 import '../fakes/fake_user_model.dart';
 
 void main() {
@@ -71,6 +72,48 @@ void main() {
     },
   );
   testWidgets(
+    'Aura: Corse mostra i controlli al proprietario fino alla risposta del bot',
+    (tester) async {
+      final model = AuraArenaModel(),
+          user = FakeUserModel(userChannel: channel);
+      addTearDown(model.dispose);
+      addTearDown(user.dispose);
+      final api = fakeApiFor(user.accounts.single);
+      await tester.pumpWidget(
+        app(model, user, AuraCommandPanel(channel: channel)),
+      );
+      expect(find.text('!Iniziacorsa'), findsNothing);
+      await tester.tap(find.text('!Corse'));
+      await tester.pumpAndSettle();
+      expect(api.calls.single.data['message'], '!Corse');
+      expect(find.text('!Chiudicorse'), findsOneWidget);
+      await tester.tap(find.text('!Iniziacorsa'));
+      await tester.pumpAndSettle();
+      expect(api.calls.last.data['message'], '!Iniziacorsa');
+      expect(find.text('!Chiudicorse'), findsOneWidget);
+      await tester.tap(find.text('!Chiudicorse'));
+      await tester.pumpAndSettle();
+      expect(api.calls.last.data['message'], '!Chiudicorse');
+      model.observe(
+        channel,
+        FakeChatMessage(
+          messageId: 'gara-chiusa',
+          timestamp: DateTime.now(),
+          author: FakeChatUser(
+            provider: Providers.twitch,
+            userId: 'bot',
+            login: 'ufonibiru',
+          ),
+          message: 'Il Gran Premio delle Motrici è stato annullato.',
+        ),
+        recipient: 'Streamer',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('!Chiudicorse'), findsNothing);
+      expect(find.text('!Corse'), findsOneWidget);
+    },
+  );
+  testWidgets(
     'Aura: un altro utente vede solo i propri comandi, senza invii amministrativi',
     (tester) async {
       final model = AuraArenaModel(),
@@ -84,6 +127,11 @@ void main() {
         app(model, user, AuraCommandPanel(channel: channel)),
       );
       expect(find.text('!Apriudienze'), findsNothing);
+      expect(find.text('!Corse'), findsNothing);
+      model.sent(channel, '!Corse');
+      await tester.pumpAndSettle();
+      expect(find.text('!Chiudicorse'), findsNothing);
+      expect(find.text('!Iniziacorsa'), findsNothing);
       await tester.tap(find.text('Solo utenti'));
       await tester.pumpAndSettle();
       expect(find.text('!Sfida'), findsOneWidget);
