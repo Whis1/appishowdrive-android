@@ -216,6 +216,7 @@ class AuraCommandPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final owner = context.watch<UserModel>().isOwnChannel(channel),
         model = context.watch<AuraArenaModel>();
+    final event = model.state(channel);
     final media = MediaQuery.of(context);
     final preview =
         media.orientation == Orientation.portrait &&
@@ -263,19 +264,53 @@ class AuraCommandPanel extends StatelessWidget {
               child: TabBarView(
                 children: [
                   owner
-                      ? _buttons(
-                        context,
-                        model.state(channel).audiences
-                            ? auraAudienceCommands
-                            : [
-                              for (final command in auraStreamerCommands)
-                                if (command.command == '!Corse' &&
-                                    model.state(channel).truckRaceOpen)
-                                  ...auraTruckRaceCommands
-                                else
-                                  command,
-                            ],
-                        model.sending,
+                      ? Column(
+                        children: [
+                          if (event.truckRaceOpen)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(12, 4, 12, 2),
+                              child: Row(
+                                children: [
+                                  for (final command in auraTruckRaceCommands)
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 3,
+                                        ),
+                                        child: OutlinedButton(
+                                          onPressed:
+                                              model.sending
+                                                  ? null
+                                                  : () => runAuraCommand(
+                                                    context,
+                                                    channel,
+                                                    command,
+                                                  ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(command.command),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          Expanded(
+                            child: _buttons(
+                              context,
+                              event.audiences
+                                  ? auraAudienceCommands
+                                  : [
+                                    for (final command in auraStreamerCommands)
+                                      if (command.command != '!Corse' ||
+                                          !event.truckRaceOpen)
+                                        command,
+                                  ],
+                              model.sending,
+                            ),
+                          ),
+                        ],
                       )
                       : const Center(
                         child: Padding(

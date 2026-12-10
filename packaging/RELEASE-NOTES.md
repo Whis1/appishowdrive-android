@@ -1,4 +1,9 @@
-# APPISHOWDRIVE Android 1.1.5
+# APPISHOWDRIVE Android 1.1.6
+
+- I pulsanti `!Chiudicorse` e `!Iniziacorsa` restano fissi sopra l’elenco streamer per tutta la durata delle iscrizioni.
+- Il pannello Aura include le abilità del Gran Premio e i comandi delle Coppe.
+
+## 1.1.5
 
 - Nel pannello **Solo Streamer**, `!Corse` apre le iscrizioni al Gran Premio delle Motrici. Durante le iscrizioni compaiono `!Chiudicorse` e `!Iniziacorsa`.
 

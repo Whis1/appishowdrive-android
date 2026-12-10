@@ -43,6 +43,7 @@ const auraStreamerCommands = [
   AuraCommand('!Wipe', 'Azzera classifica', destructive: true),
   AuraCommand('!WipePA', 'Azzera Punti Aura', destructive: true),
   AuraCommand('!WipeRanking', 'Azzera Ranking stagionale', destructive: true),
+  AuraCommand('!WipeCoppe', 'Azzera le Coppe delle Motrici', destructive: true),
   AuraCommand('!Comandiaurastreamer', 'Elenco comandi streamer'),
 ];
 // These commands appear only at their step after !Creatorneo.
@@ -62,6 +63,13 @@ const auraAudienceCommands = [
   AuraCommand('!Arresta', 'Arresta'),
 ];
 const auraUserCommands = [
+  AuraCommand('!Joint', 'Partecipa al Gran Premio', streamer: false),
+  AuraCommand('!Nox', 'Attiva il turbo', streamer: false),
+  AuraCommand('!Spe', 'Sperona', streamer: false),
+  AuraCommand('!Mina', 'Rilascia una mina', streamer: false),
+  AuraCommand('!Smitra', 'Spara una raffica', streamer: false),
+  AuraCommand('!Coppe', 'Le tue Coppe', streamer: false),
+  AuraCommand('!ClassificaCoppe', 'Classifica Coppe', streamer: false),
   AuraCommand(
     '!Sfida',
     'Sfida un utente',
